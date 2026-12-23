@@ -293,3 +293,7 @@ btnMic.addEventListener("click", function () {
   recognition.start();
   signWord.textContent = "Listening… speak now";
 });
+// ---------- Installable app (PWA) ----------
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
+}
