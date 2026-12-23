@@ -58,7 +58,7 @@ function onHandResults(results) {
       lineWidth: 1,
       radius: 3,
     });
-    prediction.textContent = "Hand detected ✋";
+    showGesture(landmarks);
   } else {
     prediction.textContent = "No hand detected";
   }
@@ -95,3 +95,59 @@ async function startHandTracking() {
 btnCamera.addEventListener("click", function () {
   setTimeout(startHandTracking, 1000);
 });
+// ---------- Sign recognition ----------
+function isFingerUp(landmarks, tip, joint) {
+  return landmarks[tip].y < landmarks[joint].y;
+}
+
+function classifyGesture(landmarks) {
+  const indexUp = isFingerUp(landmarks, 8, 6);
+  const middleUp = isFingerUp(landmarks, 12, 10);
+  const ringUp = isFingerUp(landmarks, 16, 14);
+  const pinkyUp = isFingerUp(landmarks, 20, 18);
+
+  // All four fingers up = open palm = Hello
+  if (indexUp && middleUp && ringUp && pinkyUp) {
+    return "Hello";
+  }
+  return null;
+}
+
+function speakWord(word) {
+  const utterance = new SpeechSynthesisUtterance(word);
+  utterance.lang = "en-IN";
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utterance);
+}
+
+let stableGesture = null;
+let stableCount = 0;
+let lastSpokenAt = 0;
+
+function showGesture(landmarks) {
+  const gesture = classifyGesture(landmarks);
+
+  if (!gesture) {
+    prediction.textContent = "Gesture not recognised";
+    stableGesture = null;
+    stableCount = 0;
+    return;
+  }
+
+  prediction.textContent = gesture;
+
+  if (gesture === stableGesture) {
+    stableCount = stableCount + 1;
+  } else {
+    stableGesture = gesture;
+    stableCount = 1;
+  }
+
+  // Speak only after holding the sign steady,
+  // so it does not repeat again and again
+  const now = Date.now();
+  if (stableCount === 15 && now - lastSpokenAt > 2000) {
+    speakWord(gesture);
+    lastSpokenAt = now;
+  }
+}
