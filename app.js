@@ -31,6 +31,7 @@ btnCamera.addEventListener("click", async function () {
       audio: false,
     });
     video.srcObject = stream;
+    await video.play();
     btnCamera.textContent = "📷 Camera on";
     prediction.textContent = "Camera is working";
   } catch (error) {
@@ -84,12 +85,17 @@ async function startHandTracking() {
     minTrackingConfidence: 0.6,
   });
   hands.onResults(onHandResults);
-
-  async function frameLoop() {
-    await hands.send({ image: video });
-    requestAnimationFrame(frameLoop);
+async function frameLoop() {
+  try {
+    if (video.readyState >= 2) {
+      await hands.send({ image: video });
+    }
+  } catch (error) {
+    console.log("Hand tracking retry:", error);
   }
-  frameLoop();
+  requestAnimationFrame(frameLoop);
+}
+frameLoop();
 }
 
 btnCamera.addEventListener("click", function () {
@@ -106,10 +112,17 @@ function classifyGesture(landmarks) {
   const ringUp = isFingerUp(landmarks, 16, 14);
   const pinkyUp = isFingerUp(landmarks, 20, 18);
 
-  // All four fingers up = open palm = Hello
-  if (indexUp && middleUp && ringUp && pinkyUp) {
-    return "Hello";
-  }
+  // Thumb sticking out sideways
+  const thumbOut =
+    Math.abs(landmarks[4].x - landmarks[17].x) >
+    Math.abs(landmarks[3].x - landmarks[17].x);
+
+  if (indexUp && middleUp && ringUp && pinkyUp) return "Hello";
+  if (indexUp && middleUp && ringUp && !pinkyUp) return "Water";
+  if (indexUp && middleUp && !ringUp && !pinkyUp) return "Thank you";
+  if (indexUp && !middleUp && !ringUp && !pinkyUp) return "Help";
+  if (!indexUp && !middleUp && !ringUp && !pinkyUp && thumbOut) return "Yes";
+  if (!indexUp && !middleUp && !ringUp && !pinkyUp && !thumbOut) return "No";
   return null;
 }
 
