@@ -37,3 +37,61 @@ btnCamera.addEventListener("click", async function () {
     prediction.textContent = "Camera permission denied";
   }
 });
+// ---------- Hand tracking ----------
+const canvas = document.getElementById("overlay");
+const ctx = canvas.getContext("2d");
+let handsStarted = false;
+
+function onHandResults(results) {
+  canvas.width = video.videoWidth || 640;
+  canvas.height = video.videoHeight || 480;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+    const landmarks = results.multiHandLandmarks[0];
+    drawConnectors(ctx, landmarks, HAND_CONNECTIONS, {
+      color: "#38bdf8",
+      lineWidth: 3,
+    });
+    drawLandmarks(ctx, landmarks, {
+      color: "#facc15",
+      lineWidth: 1,
+      radius: 3,
+    });
+    prediction.textContent = "Hand detected ✋";
+  } else {
+    prediction.textContent = "No hand detected";
+  }
+}
+
+async function startHandTracking() {
+  if (handsStarted) return;
+  if (typeof Hands === "undefined") {
+    prediction.textContent = "MediaPipe not loaded — check internet";
+    return;
+  }
+  handsStarted = true;
+
+  const hands = new Hands({
+    locateFile: function (file) {
+      return "https://cdn.jsdelivr.net/npm/@mediapipe/hands/" + file;
+    },
+  });
+  hands.setOptions({
+    maxNumHands: 2,
+    modelComplexity: 1,
+    minDetectionConfidence: 0.6,
+    minTrackingConfidence: 0.6,
+  });
+  hands.onResults(onHandResults);
+
+  async function frameLoop() {
+    await hands.send({ image: video });
+    requestAnimationFrame(frameLoop);
+  }
+  frameLoop();
+}
+
+btnCamera.addEventListener("click", function () {
+  setTimeout(startHandTracking, 1000);
+});
