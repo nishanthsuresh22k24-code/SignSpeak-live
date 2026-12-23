@@ -33,7 +33,20 @@
 
 <section id="mode-speak" class="hidden">
   <h2>Speak to Sign</h2>
-  <p>Text and sign display will come here later.</p>
+
+  <div class="sign-stage">
+    <div id="sign-icon">🤟</div>
+    <div id="sign-word">Type or speak something below</div>
+  </div>
+
+  <div class="input-row">
+    <input id="text-input" type="text" placeholder="Type here, e.g. Please wait" />
+    <button id="btn-mic" class="main-btn">🎤</button>
+    <button id="btn-show-sign" class="main-btn">Show signs</button>
+  </div>
+
+  <h3>Quick phrases</h3>
+  <div id="phrase-grid" class="phrase-grid"></div>
 </section>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>

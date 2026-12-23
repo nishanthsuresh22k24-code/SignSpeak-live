@@ -189,3 +189,107 @@ btnClear.addEventListener("click", function () {
   sentenceWords = [];
   renderSentence();
 });
+// ---------- Speak to Sign ----------
+const signIcon = document.getElementById("sign-icon");
+const signWord = document.getElementById("sign-word");
+const textInput = document.getElementById("text-input");
+const btnShowSign = document.getElementById("btn-show-sign");
+const btnMic = document.getElementById("btn-mic");
+const phraseGrid = document.getElementById("phrase-grid");
+let signTimer = null;
+
+const WORD_ICONS = {
+  hello: "👋", thank: "🙏", you: "👉", please: "🙏", wait: "✋",
+  help: "🆘", doctor: "🩺", hospital: "🏥", pain: "🤕", water: "💧",
+  food: "🍽️", money: "💰", bill: "🧾", name: "🪪", yes: "👍",
+  no: "👎", where: "📍", when: "🕐", come: "👋", go: "🚶",
+  medicine: "💊", emergency: "🚨", sorry: "😔",
+};
+
+const PHRASES = [
+  "Hello",
+  "Thank you",
+  "Please wait",
+  "I need help",
+  "Where is the doctor",
+  "I have pain",
+  "I need water",
+  "How much is this",
+  "Please give the bill",
+  "What is your name",
+  "Yes",
+  "No",
+];
+
+function showSignStep(icon, word) {
+  signIcon.textContent = icon;
+  signWord.textContent = word;
+  signIcon.classList.remove("pop");
+  void signIcon.offsetWidth;
+  signIcon.classList.add("pop");
+}
+
+function showSignsForText(text) {
+  const clean = text.trim().toLowerCase().replace(/[^a-z\s]/g, "");
+  if (!clean) return;
+  clearInterval(signTimer);
+
+  const steps = [];
+  for (const word of clean.split(/\s+/)) {
+    if (WORD_ICONS[word]) {
+      steps.push({ icon: WORD_ICONS[word], word: word });
+    } else {
+      for (const letter of word.toUpperCase()) {
+        steps.push({ icon: "🔤", word: letter });
+      }
+    }
+  }
+
+  let index = 0;
+  showSignStep(steps[0].icon, steps[0].word);
+  signTimer = setInterval(function () {
+    index = index + 1;
+    if (index >= steps.length) {
+      clearInterval(signTimer);
+      return;
+    }
+    showSignStep(steps[index].icon, steps[index].word);
+  }, 1100);
+}
+
+btnShowSign.addEventListener("click", function () {
+  showSignsForText(textInput.value);
+});
+
+textInput.addEventListener("keydown", function (event) {
+  if (event.key === "Enter") {
+    showSignsForText(textInput.value);
+  }
+});
+
+for (const phrase of PHRASES) {
+  const button = document.createElement("button");
+  button.textContent = phrase;
+  button.addEventListener("click", function () {
+    textInput.value = phrase;
+    showSignsForText(phrase);
+  });
+  phraseGrid.appendChild(button);
+}
+
+btnMic.addEventListener("click", function () {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    signWord.textContent = "Voice input not supported — please type";
+    return;
+  }
+  const recognition = new Recognition();
+  recognition.lang = "en-IN";
+  recognition.onresult = function (event) {
+    const transcript = event.results[0][0].transcript;
+    textInput.value = transcript;
+    showSignsForText(transcript);
+  };
+  recognition.start();
+  signWord.textContent = "Listening… speak now";
+});
