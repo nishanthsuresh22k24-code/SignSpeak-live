@@ -160,7 +160,32 @@ function showGesture(landmarks) {
   // so it does not repeat again and again
   const now = Date.now();
   if (stableCount === 15 && now - lastSpokenAt > 2000) {
-    speakWord(gesture);
+    addWord(gesture);
     lastSpokenAt = now;
   }
 }
+// ---------- Sentence building ----------
+const sentenceEl = document.getElementById("sentence");
+const btnSpeakSentence = document.getElementById("btn-speak-sentence");
+const btnClear = document.getElementById("btn-clear");
+let sentenceWords = [];
+
+function renderSentence() {
+  sentenceEl.textContent = sentenceWords.length
+    ? sentenceWords.join(" ")
+    : "(empty)";
+}
+
+function addWord(word) {
+  sentenceWords.push(word);
+  renderSentence();
+}
+
+btnSpeakSentence.addEventListener("click", function () {
+  speakWord(sentenceWords.join(" "));
+});
+
+btnClear.addEventListener("click", function () {
+  sentenceWords = [];
+  renderSentence();
+});
