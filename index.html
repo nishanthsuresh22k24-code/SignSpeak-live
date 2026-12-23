@@ -16,7 +16,15 @@
 
 <section id="mode-sign">
   <h2>Sign to Speak</h2>
-  <p>Camera will come here in the next step.</p>
+
+  <div class="camera-wrap">
+    <video id="camera" autoplay playsinline muted></video>
+    <canvas id="overlay"></canvas>
+  </div>
+
+  <p>Detected: <strong id="prediction">—</strong></p>
+
+  <button id="btn-camera" class="main-btn">▶ Start camera</button>
 </section>
 
 <section id="mode-speak" class="hidden">

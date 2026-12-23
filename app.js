@@ -19,3 +19,21 @@ tabSpeak.addEventListener("click", function () {
   modeSpeak.classList.remove("hidden");
   modeSign.classList.add("hidden");
 });
+// ---------- Camera ----------
+const video = document.getElementById("camera");
+const prediction = document.getElementById("prediction");
+const btnCamera = document.getElementById("btn-camera");
+
+btnCamera.addEventListener("click", async function () {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false,
+    });
+    video.srcObject = stream;
+    btnCamera.textContent = "📷 Camera on";
+    prediction.textContent = "Camera is working";
+  } catch (error) {
+    prediction.textContent = "Camera permission denied";
+  }
+});
